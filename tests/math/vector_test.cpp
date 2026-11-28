@@ -38,6 +38,16 @@ TEST_CASE("dot multiplies in pairs, then adds", "[vector]") {
     REQUIRE(Vector(3, 4, 12).dot(Vector(4, 3, 1)) == 36);
 }
 
+// a x b = (a.y b.z - a.z b.y, a.z b.x - a.x b.z, a.x b.y - a.y b.x).
+// The result is at right angles to a and to b.
+TEST_CASE("cross gives the vector at right angles to both", "[vector]") {
+    requireVectorsEqual(Vector(1, 0, 0).cross(Vector(0, 1, 0)), Vector(0, 0, 1));
+    // The order matters: swapping a and b flips the result.
+    requireVectorsEqual(Vector(0, 1, 0).cross(Vector(1, 0, 0)), Vector(0, 0, -1));
+    // No zeros, so no coordinate can hide a mistake: (2*6 - 3*5, 3*4 - 1*6, 1*5 - 2*4).
+    requireVectorsEqual(Vector(1, 2, 3).cross(Vector(4, 5, 6)), Vector(-3, 6, -3));
+}
+
 TEST_CASE("length follows Pythagoras", "[vector]") {
     REQUIRE(Vector(3, -4, 0).length() == 5);
     REQUIRE(Vector(3, 4, 12).length() == 13);
