@@ -44,3 +44,24 @@ TEST_CASE("a ray parallel to the triangle misses it", "[triangle]") {
 
     REQUIRE_FALSE(triangle.intersect(ray).has_value());
 }
+
+// Each ray meets the plane z = 5 just outside one side.
+TEST_CASE("a ray outside each side misses the triangle", "[triangle]") {
+    Triangle triangle(a, b, c, red);
+
+    REQUIRE_FALSE(triangle.intersect(Ray(Vector(-0.5, 0.5, 1), Vector(0, 0, 1))).has_value()); // past a-b, x < 0
+    REQUIRE_FALSE(triangle.intersect(Ray(Vector(0.5, -0.5, 1), Vector(0, 0, 1))).has_value()); // past a-c, y < 0
+    REQUIRE_FALSE(triangle.intersect(Ray(Vector(1.5, 1.5, 1), Vector(0, 0, 1))).has_value()); // past b-c, x + y > 2
+}
+
+// Other corner order: same triangle, normal on the other side.
+TEST_CASE("a triangle with its corners the other way round is still hit", "[triangle]") {
+    Triangle triangle(a, c, b, red);
+    Ray ray(Vector(0.5, 0.5, 1), Vector(0, 0, 1));
+
+    std::optional<HitInfo> hit = triangle.intersect(ray);
+
+    REQUIRE(hit.has_value());
+    REQUIRE_THAT(hit->t, WithinAbs(4, tolerance));
+    requireVectorsEqual(hit->normal, Vector(0, 0, 1));
+}

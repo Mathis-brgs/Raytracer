@@ -17,5 +17,14 @@ std::optional<HitInfo> Triangle::intersect(const Ray& ray) const {
     }
     Vector point = ray.at(t);
 
+    if (!isInsideEdge(point, _a, _b, normal) || !isInsideEdge(point, _b, _c, normal) || !isInsideEdge(point, _c, _a, normal)) {
+        return std::nullopt;
+    }
+
     return HitInfo{t, point, normal, *_material};
+}
+
+// True when the point is on the triangle's side of the edge from -> to.
+bool Triangle::isInsideEdge(const Vector& point, const Vector& from, const Vector& to, const Vector& normal) {
+    return normal.dot((to - from).cross(point - from)) >= 0.0;
 }

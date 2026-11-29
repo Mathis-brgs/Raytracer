@@ -17,6 +17,8 @@ private:
     Vector _c;
     std::shared_ptr<const Material> _material;
 
+    static bool isInsideEdge(const Vector& point, const Vector& from, const Vector& to, const Vector& normal);
+
 public:
     Triangle(const Vector& a, const Vector& b, const Vector& c, std::shared_ptr<const Material> material);
 
