@@ -13,6 +13,7 @@ classDiagram
     Ray "*" --> "0..1" Shape : hits, nearest first
     Shape <|.. Sphere : implements
     Shape <|.. Plane : implements
+    Shape <|.. Triangle : implements
     Shape ..> Hit : gives
     Shape "*" --> "1" Material : made of, shared
     Material <|.. FlatMaterial : implements
@@ -20,6 +21,7 @@ classDiagram
     Material ..> Colour : shades
     Image "1" *-- "*" Colour : one per pixel
     ImageSaver <|.. PngSaver : implements
+    ImageSaver <|.. JpegSaver : implements
     ImageSaver ..> Image : saves
 
     class Camera {
@@ -56,6 +58,12 @@ classDiagram
         normal: Vector
         material: Material
     }
+    class Triangle {
+        a: Vector
+        b: Vector
+        c: Vector
+        material: Material
+    }
     class Hit {
         t: double
         point: Vector
@@ -90,6 +98,9 @@ classDiagram
     class PngSaver {
         save(image, path)
     }
+    class JpegSaver {
+        save(image, path)
+    }
 ```
 
 ## Words
@@ -104,17 +115,18 @@ classDiagram
 | Shape | Anything a ray can hit. It answers one question: where does this ray first hit me, in front of its origin? |
 | Sphere | A ball, given by its centre, its radius and its material. |
 | Plane | A flat surface with no edges, such as the floor. Given by one point on it, its normal and its material. |
+| Triangle | Three corners and a material. Partner studios build every object from triangles (a mesh). Its normal is `(b − a) × (c − a)`: the order of the corners picks the side it faces. |
 | Hit | Where a ray meets a shape: the distance `t`, the point, the normal (length 1) and the shape's material. In code: `HitInfo`. |
 | Nearest hit | Of all the shapes a ray hits, the one with the smallest `t`. The scene finds it. |
 | Material | What a surface is made of. It shades: it gives the colour a ray sees at a hit, under the light. One class per kind of material. |
 | Flat material | One colour everywhere. It ignores the light. |
 | Lambert material | A matte surface: the more it faces the light, the brighter it is (`normal · direction to light`, never below 0). |
 | Colour | Red, green and blue, each from 0 to 1. |
-| Vector | Three numbers `x`, `y`, `z`. Used for points and for directions. |
+| Vector | Three numbers `x`, `y`, `z`. Used for points and for directions. The cross product `a × b` gives a vector at right angles to both. |
 | Trace | Gives the colour a ray sees: the nearest hit, shaded by its material under the scene's light. Black if the ray hits nothing. |
 | Render | Make an image of the size asked for: one ray per pixel, traced, and its colour stored. |
 | Image | A grid of pixels, each with a colour. Column 0, row 0 is the top left pixel. Every pixel starts black. |
-| Save | Write an image to a file. An `ImageSaver` does it, one class per file format. Today: PNG. |
+| Save | Write an image to a file. An `ImageSaver` does it, one class per file format. Today: PNG and JPEG (the screening room opens JPEG only, see [ADR 0010](../adr/0010-jpeg-output-with-stb-image-write.md)). |
 
 ## Answered questions
 
