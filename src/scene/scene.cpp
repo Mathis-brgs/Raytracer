@@ -2,10 +2,11 @@
 
 #include <utility>
 
-Scene::Scene(const Light& light)
-    : _light(light) {}
+Scene::Scene(const Light& light, const Colour& background)
+    : _light(light), _background(background) {}
 
 const Light& Scene::light() const { return _light; }
+Colour Scene::background() const { return _background; }
 
 // std::move: a unique_ptr cannot be copied, only handed over.
 void Scene::add(std::unique_ptr<Shape> shape) { _shapes.push_back(std::move(shape)); }

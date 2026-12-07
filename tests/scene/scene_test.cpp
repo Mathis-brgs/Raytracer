@@ -27,6 +27,19 @@ TEST_CASE("a scene keeps its light", "[scene]") {
     requireColoursEqual(scene.light().colour(), Colour(1, 0.5, 0));
 }
 
+// The sky of the client's set 1.
+TEST_CASE("a scene keeps its background", "[scene]") {
+    Scene scene(sceneLight, Colour(0.45, 0.62, 0.85));
+
+    requireColoursEqual(scene.background(), Colour(0.45, 0.62, 0.85));
+}
+
+TEST_CASE("a scene with no background given has a black one", "[scene]") {
+    Scene scene(sceneLight);
+
+    requireColoursEqual(scene.background(), Colour(0, 0, 0));
+}
+
 TEST_CASE("an empty scene is never hit", "[scene]") {
     Scene scene(sceneLight);
 

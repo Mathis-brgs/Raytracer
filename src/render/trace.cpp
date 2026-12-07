@@ -7,7 +7,7 @@
 Colour trace(const Ray& ray, const Scene& scene) {
     std::optional<HitInfo> hit = scene.nearestHit(ray);
     if (!hit) {
-        return Colour(0, 0, 0); // no hit, nothing to shade
+        return scene.background(); // no hit: the sky
     }
     return hit->material.shade(*hit, scene.light());
 }

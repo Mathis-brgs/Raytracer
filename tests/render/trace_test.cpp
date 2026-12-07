@@ -34,6 +34,12 @@ TEST_CASE("a ray that misses everything gets black", "[trace]") {
     requireColoursEqual(trace(traceRay, scene), Colour(0, 0, 0));
 }
 
+TEST_CASE("a ray that misses everything gets the scene's background", "[trace]") {
+    Scene scene(traceLight, Colour(0.45, 0.62, 0.85));
+
+    requireColoursEqual(trace(traceRay, scene), Colour(0.45, 0.62, 0.85));
+}
+
 // Same sphere: hit at (0, 0, 4), normal (0, 0, -1).
 // Light at (3, 0, 0): from the hit, the direction is (3, 0, -4) / 5 = (0.6, 0, -0.8). N . L = 0.8.
 // Proves trace gives the material the hit and the scene's light.
