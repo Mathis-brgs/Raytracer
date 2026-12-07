@@ -18,5 +18,6 @@ jobs:
       - name: Build the dev container image
         run: docker build -t raytracer-dev -f .devcontainer/Dockerfile .devcontainer
 
+      # Runs as the runner's user, not root, so it can write build/ in the checked-out folder.
       - name: Build and test
-        run: docker run --rm -v "$PWD":/workspace -w /workspace raytracer-dev make test
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/workspace -w /workspace raytracer-dev make test

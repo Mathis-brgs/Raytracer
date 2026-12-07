@@ -6,27 +6,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # lets the editor find include paths
 
-include(FetchContent)
+# The libraries are in the dev container image, at pinned versions (see .devcontainer/Dockerfile),
+# so the build needs no internet. See docs/adr/0011-libraries-in-the-image.md.
+set(DEPS /opt/deps)
 
-# LodePNG, to write PNG files. It has no release tags, so it is pinned to one exact commit.
-# It has no CMake file either: we build its single source file ourselves.
-FetchContent_Declare(
-  lodepng
-  URL https://github.com/lvandeve/lodepng/archive/7b2893e35891c0c85bee5595caafaf3c2044b409.tar.gz
-)
-FetchContent_MakeAvailable(lodepng)
-add_library(lodepng ${lodepng_SOURCE_DIR}/lodepng.cpp)
-target_include_directories(lodepng PUBLIC ${lodepng_SOURCE_DIR})
+# LodePNG, to write PNG files. It has no CMake file: we build its single source file ourselves.
+add_library(lodepng ${DEPS}/lodepng/lodepng.cpp)
+target_include_directories(lodepng PUBLIC ${DEPS}/lodepng)
 
-# stb, to write JPEG files (and read them back in tests). No releases, so pinned to one commit.
+# stb, to write JPEG files (and read them back in tests).
 # Header only: each .cpp that needs it defines its implementation.
-FetchContent_Declare(
-  stb
-  URL https://github.com/nothings/stb/archive/6b5799bae8a1fe3792691ef4b72ae26434c3e799.tar.gz
-)
-FetchContent_MakeAvailable(stb)
 add_library(stb INTERFACE)
-target_include_directories(stb INTERFACE ${stb_SOURCE_DIR})
+target_include_directories(stb INTERFACE ${DEPS}/stb)
 
 # Library: the code we test.
 add_library(raytracer_core src/math/vector.cpp src/geometry/ray.cpp src/render/camera.cpp src/render/trace.cpp src/image/image.cpp src/io/png_saver.cpp src/io/rgb_bytes.cpp src/io/jpeg_saver.cpp src/colour/colour.cpp src/geometry/sphere.cpp src/geometry/plane.cpp src/geometry/triangle.cpp src/scene/scene.cpp src/material/flat_material.cpp src/material/lambert_material.cpp src/light/light.cpp)
@@ -40,12 +31,8 @@ target_link_libraries(raytracer PRIVATE raytracer_core)
 
 # Tests (Catch2, version fixed).
 include(CTest)
-FetchContent_Declare(
-  Catch2
-  URL https://github.com/catchorg/Catch2/archive/refs/tags/v3.7.1.tar.gz
-)
-FetchContent_MakeAvailable(Catch2)
-list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
+add_subdirectory(${DEPS}/catch2 ${CMAKE_BINARY_DIR}/catch2)
+list(APPEND CMAKE_MODULE_PATH ${DEPS}/catch2/extras)
 
 add_executable(raytracer_tests tests/float_test.cpp tests/math/vector_test.cpp tests/geometry/ray_test.cpp tests/render/camera_test.cpp tests/render/trace_test.cpp tests/render/render_test.cpp tests/image/image_test.cpp tests/colour/colour_test.cpp tests/geometry/sphere_test.cpp tests/io/png_saver_test.cpp tests/io/rgb_bytes_test.cpp tests/io/jpeg_saver_test.cpp tests/material/flat_material_test.cpp tests/light/light_test.cpp tests/material/lambert_material_test.cpp tests/geometry/plane_test.cpp tests/geometry/triangle_test.cpp tests/scene/scene_test.cpp)
 # The PNG and JPEG tests read their files back, so they link LodePNG and stb too.

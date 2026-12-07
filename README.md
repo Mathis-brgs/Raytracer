@@ -35,7 +35,7 @@ make clean  # delete the build directory
 
 Expected output: `image.jpg`. The program writes `image.jpg` at the root of the project: a light blue ball and an orange triangle on a grey floor, lit from the upper right, on black, 400 × 300. The file is ignored by git.
 
-The first build downloads Catch2, [LodePNG](https://github.com/lvandeve/lodepng) and [stb](https://github.com/nothings/stb), so it needs internet access.
+Building the container image downloads Catch2, [LodePNG](https://github.com/lvandeve/lodepng) and [stb](https://github.com/nothings/stb) into it, so that step needs internet access. After that, `make build` needs none. The container runs as the user `ubuntu`, not root.
 
 ## Tests and TDD
 
