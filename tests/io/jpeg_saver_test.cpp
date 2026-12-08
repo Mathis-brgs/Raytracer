@@ -30,7 +30,7 @@ TEST_CASE("a saved JPEG can be read back, with the image's size", "[jpeg]") {
     std::filesystem::remove(path);
 }
 
-// Orange (1, 0.5, 0) is (255, 128, 0). JPEG is lossy: each byte may be a few steps off.
+// Orange (1, 0.5, 0) is (255, 127, 0). JPEG is lossy: each byte may be a few steps off.
 TEST_CASE("a saved JPEG keeps the colour, within a few steps", "[jpeg]") {
     std::string path = tempPath("jpeg_saver_colour_test.jpg");
     Image image(8, 8);
@@ -49,7 +49,7 @@ TEST_CASE("a saved JPEG keeps the colour, within a few steps", "[jpeg]") {
 
     const int margin = 8;
     REQUIRE(std::abs(bytes[0] - 255) <= margin);
-    REQUIRE(std::abs(bytes[1] - 128) <= margin);
+    REQUIRE(std::abs(bytes[1] - 127) <= margin);
     REQUIRE(std::abs(bytes[2] - 0) <= margin);
 
     stbi_image_free(bytes);
