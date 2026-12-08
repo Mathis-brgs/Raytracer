@@ -12,8 +12,8 @@ std::optional<HitInfo> Plane::intersect(const Ray& ray) const {
     }
 
     double t = _normal.dot(_point - ray.origin()) / nDotD;
-    if (t <= 0.0) {
-        return std::nullopt; // the plane is behind the ray's origin
+    if (t <= minHitDistance) {
+        return std::nullopt; // the plane is behind the ray's origin, or too close
     }
 
     return HitInfo{t, ray.at(t), _normal, *_material};

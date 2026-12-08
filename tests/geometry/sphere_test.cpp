@@ -109,3 +109,12 @@ TEST_CASE("a sphere can be used as a shape", "[sphere]") {
 
     REQUIRE(shape.intersect(ray).has_value());
 }
+
+// Starts 0.00001 inside the near side of the sphere (centre (0, 0, 9), radius 5), going back out.
+// It meets the surface at t = 0.00001: closer than 1e-4, so it counts as the surface it leaves. Not a hit.
+TEST_CASE("a hit closer than 1e-4 is ignored by a sphere", "[sphere]") {
+    Sphere sphere(Vector(0, 0, 9), 5, red);
+    Ray ray(Vector(0, 0, 4.00001), Vector(0, 0, -1));
+
+    REQUIRE_FALSE(sphere.intersect(ray).has_value());
+}
