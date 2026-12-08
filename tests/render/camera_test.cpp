@@ -69,3 +69,15 @@ TEST_CASE("rayThroughPixel scales by the pixel size when a pixel is not 1 wide",
     Ray bottomRight = camera.rayThroughPixel(511, 255, 512, 256);
     requireVectorsEqual(bottomRight.direction(), Vector(0.998046875, -0.498046875, 1));
 }
+
+// Looking along +x: forward (1, 0, 0). The screen is level (RFC part 01), so its right is
+// up x forward = (0, 1, 0) x (1, 0, 0) = (0, 0, -1), and its up is forward x right = (0, 1, 0).
+// Screen 2 wide, image 2 x 1: a pixel is 1 across. Column 1: x = 1.5 - 1 = 0.5, y = 0.5 - 0.5 = 0.
+// Pixel centre (1, 0, 0) + 0.5 x (0, 0, -1) = (1, 0, -0.5). From the eye at the origin: (1, 0, -0.5).
+TEST_CASE("rayThroughPixel: a camera looking along +x has -z on its right", "[camera]") {
+    Camera camera(Vector(0, 0, 0), Vector(1, 0, 0), 2);
+
+    Ray ray = camera.rayThroughPixel(1, 0, 2, 1);
+
+    requireVectorsEqual(ray.direction(), Vector(1, 0, -0.5));
+}

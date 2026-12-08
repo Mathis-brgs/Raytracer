@@ -5,7 +5,7 @@
 #include "image/image.hpp"
 #include "math/vector.hpp"
 
-// An eye and a screen in front of it. For now, the screen faces along +z.
+// An eye and a screen in front of it. The screen is level: its top and bottom edges are horizontal (RFC part 01).
 class Camera {
 private:
     Vector _eye;
@@ -21,4 +21,7 @@ public:
 
     // An image of width x height pixels, each with the colour its ray sees.
     Image render(const Scene& scene, int width, int height) const;
+
+    // Only a tile of that image: tileWidth x tileHeight pixels, its top left at (x, y).
+    Image renderTile(const Scene& scene, int width, int height, int x, int y, int tileWidth, int tileHeight) const;
 };

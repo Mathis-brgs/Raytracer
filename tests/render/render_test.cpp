@@ -149,3 +149,32 @@ TEST_CASE("render: the image has the size asked for", "[render]") {
     REQUIRE(image.width() == 5);
     REQUIRE(image.height() == 3);
 }
+
+// A worker renders one tile of the image (RFC part 04): here 3 x 2 pixels, top left at column 1, row 1.
+// Same sphere as "the lit plus", flat orange: the whole image is the plus below. The tile is the boxed part.
+//   ..#..
+//   .[#O#].   ->  row 0 of the tile: # # #
+//   ..[.#.].  ->  row 1 of the tile: . # .
+TEST_CASE("render: a tile is that part of the image, and only that part", "[render]") {
+    Camera camera(Vector(0, 0, -1), Vector(0, 0, 0), 5);
+    Scene scene(renderLight);
+    scene.add(std::make_unique<Sphere>(Vector(0, 0, 6), 5, orangeMaterial));
+
+    Image tile = camera.renderTile(scene, 5, 3, 1, 1, 3, 2);
+
+    REQUIRE(tile.width() == 3);
+    REQUIRE(tile.height() == 2);
+    std::vector<std::string> expected = {
+        "###",
+        ".#.",
+    };
+    for (unsigned int row = 0; row < 2; row++) {
+        for (unsigned int column = 0; column < 3; column++) {
+            if (expected[row][column] == '#') {
+                requireColoursEqual(tile.pixel(column, row), orange);
+            } else {
+                requireColoursEqual(tile.pixel(column, row), black);
+            }
+        }
+    }
+}
