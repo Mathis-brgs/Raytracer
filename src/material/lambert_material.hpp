@@ -7,9 +7,11 @@
 class LambertMaterial : public Material {
 private:
     Colour _colour;
+    double _reflectivity;
 
 public:
-    LambertMaterial(const Colour& colour);
+    LambertMaterial(const Colour& colour, double reflectivity = 0.0);
 
-    Colour shade(const HitInfo& hit, const Light& light) const override;
+    Colour shade(const HitInfo& hit, const Light& light, double ambient, bool inShadow) const override;
+    double reflectivity() const override;
 };

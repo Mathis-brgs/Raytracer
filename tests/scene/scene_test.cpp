@@ -40,6 +40,21 @@ TEST_CASE("a scene with no background given has a black one", "[scene]") {
     requireColoursEqual(scene.background(), Colour(0, 0, 0));
 }
 
+// Set 1's values.
+TEST_CASE("a scene keeps its ambient and its reflections", "[scene]") {
+    Scene scene(sceneLight, Colour(0.45, 0.62, 0.85), 0.1, 4);
+
+    REQUIRE(scene.ambient() == 0.1);
+    REQUIRE(scene.reflections() == 4);
+}
+
+TEST_CASE("a scene with no ambient or reflections given has 0 of each", "[scene]") {
+    Scene scene(sceneLight);
+
+    REQUIRE(scene.ambient() == 0.0);
+    REQUIRE(scene.reflections() == 0);
+}
+
 TEST_CASE("an empty scene is never hit", "[scene]") {
     Scene scene(sceneLight);
 

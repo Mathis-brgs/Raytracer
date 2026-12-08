@@ -11,5 +11,5 @@ private:
 public:
     FlatMaterial(const Colour& colour);
 
-    Colour shade(const HitInfo& hit, const Light& light) const override;
+    Colour shade(const HitInfo& hit, const Light& light, double ambient, bool inShadow) const override;
 };
