@@ -17,13 +17,13 @@
 // So the sphere is nearer than the wall. Two materials, to tell which shape was hit.
 const auto sphereMaterial = std::make_shared<FlatMaterial>(Colour(1, 0, 0));
 const auto wallMaterial = std::make_shared<FlatMaterial>(Colour(0.8, 0.8, 0.8));
-const Light sceneLight(Vector(0, 0, -10), Colour(1, 1, 1));
+const Light sceneLight(Vector(0, 0, 1), Colour(1, 1, 1));
 const Ray sceneRay(Vector(0, 0, -1), Vector(0, 0, 1));
 
 TEST_CASE("a scene keeps its light", "[scene]") {
     Scene scene(Light(Vector(1, 2, 3), Colour(1, 0.5, 0)));
 
-    requireVectorsEqual(scene.light().position(), Vector(1, 2, 3));
+    requireVectorsEqual(scene.light().direction(), Vector(1, 2, 3));
     requireColoursEqual(scene.light().colour(), Colour(1, 0.5, 0));
 }
 

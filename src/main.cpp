@@ -18,7 +18,8 @@
 int main() {
     Camera camera(Vector(0, 0, -1), Vector(0, 0, 0), 2);
 
-    Scene scene(Light(Vector(10, 10, -8), Colour(1, 1, 1)));
+    // The sunlight goes down, to the left and away from the camera: it comes from the upper right.
+    Scene scene(Light(Vector(-1, -1, 1), Colour(1, 1, 1)));
     auto colour = std::make_shared<LambertMaterial>(Colour(0.3, 0.7, 0.8));
     scene.add(std::make_unique<Sphere>(Vector(0, 0, 9), 5, colour));
     // The floor touches the bottom of the sphere (centre y = 0, radius 5).

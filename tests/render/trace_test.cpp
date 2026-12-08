@@ -12,7 +12,7 @@
 #include "test_helpers.hpp"
 
 // A white light behind the eye. The flat material ignores it.
-const Light traceLight(Vector(0, 0, -10), Colour(1, 1, 1));
+const Light traceLight(Vector(0, 0, 1), Colour(1, 1, 1));
 // In every test, the camera ray from the course: from (0, 0, -1) along +z.
 const Ray traceRay(Vector(0, 0, -1), Vector(0, 0, 1));
 
@@ -41,11 +41,11 @@ TEST_CASE("a ray that misses everything gets the scene's background", "[trace]")
 }
 
 // Same sphere: hit at (0, 0, 4), normal (0, 0, -1).
-// Light at (3, 0, 0): from the hit, the direction is (3, 0, -4) / 5 = (0.6, 0, -0.8). N . L = 0.8.
+// The light goes along (-3, 0, 4). Towards it: (3, 0, -4) / 5 = (0.6, 0, -0.8). N . L = 0.8.
 // Proves trace gives the material the hit and the scene's light.
 TEST_CASE("a ray that hits a lambert sphere gets its colour dimmed by N . L", "[trace]") {
     auto orange = std::make_shared<LambertMaterial>(Colour(1, 0.5, 0));
-    Scene scene(Light(Vector(3, 0, 0), Colour(1, 1, 1)));
+    Scene scene(Light(Vector(-3, 0, 4), Colour(1, 1, 1)));
     scene.add(std::make_unique<Sphere>(Vector(0, 0, 9), 5, orange));
 
     requireColoursEqual(trace(traceRay, scene), Colour(0.8, 0.4, 0));
