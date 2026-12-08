@@ -8,14 +8,35 @@
 #include "geometry/triangle.hpp"
 #include "image/image.hpp"
 #include "io/jpeg_saver.hpp"
+#include "io/png_saver.hpp"
+#include "io/scene_reader.hpp"
 #include "light/light.hpp"
 #include "material/lambert_material.hpp"
 #include "math/vector.hpp"
 #include "render/camera.hpp"
 #include "scene/scene.hpp"
 
-// Renders a sphere and a triangle on a grey floor, lit by a white light up and to the right, and saves it as a JPEG file.
-int main() {
+// With a scene file (make run SCENE=path/to/set.json): renders it and saves image.png.
+static int renderSceneFile(const std::string& scenePath) {
+    try {
+        SceneFile file = readSceneFile(scenePath);
+        Image image = file.camera.render(file.scene, file.width, file.height);
+        PngSaver saver;
+        saver.save(image, "image.png");
+        std::cout << "image.png\n";
+        return 0;
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << "\n";
+        return 1;
+    }
+}
+
+// Without one: renders a sphere and a triangle on a grey floor, lit from the upper right, and saves image.jpg.
+int main(int argc, char* argv[]) {
+    if (argc > 1) {
+        return renderSceneFile(argv[1]);
+    }
+
     Camera camera(Vector(0, 0, -1), Vector(0, 0, 0), 2);
 
     // The sunlight goes down, to the left and away from the camera: it comes from the upper right.
