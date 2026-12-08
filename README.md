@@ -4,14 +4,14 @@ A ray tracer written in C++, built to be readable, tested, documented and open t
 
 ## Status
 
-The ray tracer renders a ball and a triangle on a floor, lit by one light, and saves the image as a JPEG file. The camera sends one ray through the centre of every pixel; each ray takes the colour of the nearest shape it hits, shaded by that shape's material. Shadows and reflection come next.
+The ray tracer reads the client's scene files (JSON, with OBJ models), and renders them with a sky, a sun, shadows, `ambient` light and mirrors, following the group's RFC. The camera sends one ray through the centre of every pixel; each ray takes the colour of the nearest shape it hits, in the sun or in shadow, plus what it reflects. It can render a whole image or one tile of it.
 
 ## Documentation
 
 - [Discovery report](docs/discovery/discovery-report.md): problem statement, client interview summary, state of the art, and first notes on ray tracing and C++.
 - [Domain model](docs/domain/domain-model.md): the classes and the client's words.
 - [Pinhole spike](docs/spikes/pinhole-spike.md): the first ray, from the eye to one pixel.
-- [Architecture decisions](docs/adr/): one ADR per decision (dev container, CMake, Catch2, CI, folders, colour, PNG output, coordinates, materials, JPEG output).
+- [Architecture decisions](docs/adr/): one ADR per decision (dev container, CMake, Catch2, CI, folders, colour, PNG output, coordinates, materials, JPEG output, libraries in the image, JSON).
 - [Contributing](CONTRIBUTING.md): set-up, commands, TDD, ADRs and how to submit a change.
 - [Code of conduct](CODE_OF_CONDUCT.md).
 
@@ -35,7 +35,9 @@ make clean  # delete the build directory
 
 Expected output: `image.jpg`. The program writes `image.jpg` at the root of the project: a light blue ball and an orange triangle on a grey floor, lit from the upper right, on black, 400 × 300. The file is ignored by git.
 
-Building the container image downloads Catch2, [LodePNG](https://github.com/lvandeve/lodepng) and [stb](https://github.com/nothings/stb) into it, so that step needs internet access. After that, `make build` needs none. The container runs as the user `ubuntu`, not root.
+To render a scene file instead: `make run SCENE=path/to/set.json`. The program writes `image.png`, at the size the file asks for.
+
+Building the container image downloads Catch2, [LodePNG](https://github.com/lvandeve/lodepng), [stb](https://github.com/nothings/stb) and [nlohmann/json](https://github.com/nlohmann/json) into it, so that step needs internet access. After that, `make build` needs none. The container runs as the user `ubuntu`, not root.
 
 ## Tests and TDD
 
