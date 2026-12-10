@@ -22,20 +22,22 @@ std::vector<std::array<Vector, 3>> readObj(std::istream& in) {
             std::vector<Vector> face;
             std::string word;
             while (words >> word) {
-                // "7/3/1": stoi reads the corner number, 7, and stops at the slash. Numbers start at 1.
+                // "7/3/1": stoi reads the corner number, 7, and stops at the slash.
                 int number = std::stoi(word);
-                if (number < 1 || number > static_cast<int>(corners.size())) {
+                // From 1 counting up, or from the last corner read counting back: an index into corners.
+                int index = number > 0 ? number - 1 : static_cast<int>(corners.size()) + number;
+                if (number == 0 || index < 0 || index >= static_cast<int>(corners.size())) {
                     throw std::runtime_error("OBJ face uses a missing corner: " + line);
                 }
-                face.push_back(corners[number - 1]);
+                face.push_back(corners[index]);
             }
 
-            if (face.size() != 3 && face.size() != 4) {
-                throw std::runtime_error("OBJ face must have 3 or 4 corners: " + line);
+            if (face.size() < 3) {
+                throw std::runtime_error("OBJ face must have at least 3 corners: " + line);
             }
-            triangles.push_back({face[0], face[1], face[2]});
-            if (face.size() == 4) {
-                triangles.push_back({face[0], face[2], face[3]});
+            // A fan from the first corner.
+            for (size_t i = 1; i + 1 < face.size(); i++) {
+                triangles.push_back({face[0], face[i], face[i + 1]});
             }
         }
     }
