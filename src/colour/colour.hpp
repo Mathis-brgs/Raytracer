@@ -12,4 +12,8 @@ public:
     double r() const;
     double g() const;
     double b() const;
+
+    // Channel by channel. Not clamped: only the final pixel is (RFC part 02).
+    Colour operator+(const Colour& other) const;
+    Colour operator*(double factor) const;
 };

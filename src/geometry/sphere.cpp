@@ -29,13 +29,13 @@ std::optional<HitInfo> Sphere::intersect(const Ray& ray) const {
     double t1 = (-b + std::sqrt(delta)) / (2 * a);
     double t2 = (-b - std::sqrt(delta)) / (2 * a);
 
-    // A negative t is behind the ray's origin: ignore it. Of two positive t, keep the nearest.
+    // A t behind the ray's origin, or too close to it, is ignored. Of two good t, keep the nearest.
     double t;
-    if (t1 > 0 && t2 > 0) {
+    if (t1 > minHitDistance && t2 > minHitDistance) {
         t = std::min(t1, t2);
-    } else if (t1 > 0) {
+    } else if (t1 > minHitDistance) {
         t = t1;
-    } else if (t2 > 0) {
+    } else if (t2 > minHitDistance) {
         t = t2;
     } else {
         return std::nullopt;

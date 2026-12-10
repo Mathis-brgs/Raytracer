@@ -3,8 +3,9 @@
 #include <algorithm>
 #include <cmath>
 
+// floor, not round: the rule of RFC part 02, so every group gives the same bytes.
 static unsigned char toByte(double channel) {
-    return static_cast<unsigned char>(std::round(std::clamp(channel, 0.0, 1.0) * 255));
+    return static_cast<unsigned char>(std::floor(std::clamp(channel, 0.0, 1.0) * 255));
 }
 
 std::vector<unsigned char> rgbBytes(const Image& image) {

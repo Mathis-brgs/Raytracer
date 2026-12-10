@@ -69,3 +69,12 @@ TEST_CASE("a plane is a shape and its hit carries its material", "[plane]") {
     REQUIRE(hit.has_value());
     REQUIRE(&hit->material == grey.get());
 }
+
+// Starts 0.00001 above the floor, going down: it meets the floor at t = 0.00001.
+// Closer than 1e-4, so it counts as the surface it leaves. Not a hit.
+TEST_CASE("a hit closer than 1e-4 is ignored by a plane", "[plane]") {
+    Plane floor(Vector(0, -5, 0), Vector(0, 1, 0), grey);
+    Ray ray(Vector(0, -4.99999, 0), Vector(0, -1, 0));
+
+    REQUIRE_FALSE(floor.intersect(ray).has_value());
+}

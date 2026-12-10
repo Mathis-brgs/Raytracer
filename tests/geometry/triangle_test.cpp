@@ -65,3 +65,12 @@ TEST_CASE("a triangle with its corners the other way round is still hit", "[tria
     REQUIRE_THAT(hit->t, WithinAbs(4, tolerance));
     requireVectorsEqual(hit->normal, Vector(0, 0, 1));
 }
+
+// Starts 0.00001 in front of the triangle, going towards it: t = 0.00001.
+// Closer than 1e-4, so it counts as the surface it leaves. Not a hit.
+TEST_CASE("a hit closer than 1e-4 is ignored by a triangle", "[triangle]") {
+    Triangle triangle(a, b, c, red);
+    Ray ray(Vector(0.5, 0.5, 4.99999), Vector(0, 0, 1));
+
+    REQUIRE_FALSE(triangle.intersect(ray).has_value());
+}

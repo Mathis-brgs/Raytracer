@@ -26,11 +26,21 @@ TEST_CASE("rgbBytes: channels outside [0, 1] are clamped", "[rgb]") {
     REQUIRE(asInts(rgbBytes(image)) == expected);
 }
 
-// 0.5 x 255 = 127.5, rounded to 128.
-TEST_CASE("rgbBytes: 0.5 gives 128", "[rgb]") {
+// RFC part 02: byte = floor(clamp(c, 0, 1) x 255). 0.5 x 255 = 127.5, floored to 127.
+TEST_CASE("rgbBytes: 0.5 gives 127", "[rgb]") {
     Image image(1, 1);
     image.setPixel(0, 0, Colour(1, 0.5, 0));
 
-    std::vector<int> expected = {255, 128, 0};
+    std::vector<int> expected = {255, 127, 0};
+    REQUIRE(asInts(rgbBytes(image)) == expected);
+}
+
+// The client's sky: 0.45 x 255 = 114.75, 0.62 x 255 = 158.1, 0.85 x 255 = 216.75.
+// Floored: (114, 158, 216), the top-left pixel of the client's set.png. Rounding would give (115, 158, 217).
+TEST_CASE("rgbBytes: the client's sky gives the bytes of set.png", "[rgb]") {
+    Image image(1, 1);
+    image.setPixel(0, 0, Colour(0.45, 0.62, 0.85));
+
+    std::vector<int> expected = {114, 158, 216};
     REQUIRE(asInts(rgbBytes(image)) == expected);
 }

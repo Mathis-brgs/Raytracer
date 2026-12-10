@@ -17,14 +17,42 @@
 // So the sphere is nearer than the wall. Two materials, to tell which shape was hit.
 const auto sphereMaterial = std::make_shared<FlatMaterial>(Colour(1, 0, 0));
 const auto wallMaterial = std::make_shared<FlatMaterial>(Colour(0.8, 0.8, 0.8));
-const Light sceneLight(Vector(0, 0, -10), Colour(1, 1, 1));
+const Light sceneLight(Vector(0, 0, 1), Colour(1, 1, 1));
 const Ray sceneRay(Vector(0, 0, -1), Vector(0, 0, 1));
 
 TEST_CASE("a scene keeps its light", "[scene]") {
     Scene scene(Light(Vector(1, 2, 3), Colour(1, 0.5, 0)));
 
-    requireVectorsEqual(scene.light().position(), Vector(1, 2, 3));
+    requireVectorsEqual(scene.light().direction(), Vector(1, 2, 3));
     requireColoursEqual(scene.light().colour(), Colour(1, 0.5, 0));
+}
+
+// The sky of the client's set 1.
+TEST_CASE("a scene keeps its background", "[scene]") {
+    Scene scene(sceneLight, Colour(0.45, 0.62, 0.85));
+
+    requireColoursEqual(scene.background(), Colour(0.45, 0.62, 0.85));
+}
+
+TEST_CASE("a scene with no background given has a black one", "[scene]") {
+    Scene scene(sceneLight);
+
+    requireColoursEqual(scene.background(), Colour(0, 0, 0));
+}
+
+// Set 1's values.
+TEST_CASE("a scene keeps its ambient and its reflections", "[scene]") {
+    Scene scene(sceneLight, Colour(0.45, 0.62, 0.85), 0.1, 4);
+
+    REQUIRE(scene.ambient() == 0.1);
+    REQUIRE(scene.reflections() == 4);
+}
+
+TEST_CASE("a scene with no ambient or reflections given has 0 of each", "[scene]") {
+    Scene scene(sceneLight);
+
+    REQUIRE(scene.ambient() == 0.0);
+    REQUIRE(scene.reflections() == 0);
 }
 
 TEST_CASE("an empty scene is never hit", "[scene]") {

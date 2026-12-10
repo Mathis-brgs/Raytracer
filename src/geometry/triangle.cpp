@@ -12,7 +12,7 @@ std::optional<HitInfo> Triangle::intersect(const Ray& ray) const {
         return std::nullopt;
     }
     double t = normal.dot(_a - ray.origin()) / nDotD;
-    if (t <= 0.0) {
+    if (t <= minHitDistance) {
         return std::nullopt;
     }
     Vector point = ray.at(t);

@@ -30,6 +30,7 @@ classDiagram
         screenWidth: double
         rayThroughPixel(column, row, width, height) Ray
         render(scene, width, height) Image
+        renderTile(scene, width, height, x, y, tileWidth, tileHeight) Image
     }
     class Ray {
         origin: Vector
@@ -37,11 +38,14 @@ classDiagram
     }
     class Scene {
         light: Light
+        background: Colour
+        ambient: double
+        reflections: int
         shapes: Shape[]
         nearestHit(ray) Hit
     }
     class Light {
-        position: Vector
+        direction: Vector
         colour: Colour
     }
     class Shape {
@@ -72,13 +76,15 @@ classDiagram
     }
     class Material {
         <<interface>>
-        shade(hit, light) Colour
+        shade(hit, light, ambient, inShadow) Colour
+        reflectivity() double
     }
     class FlatMaterial {
         colour: Colour
     }
     class LambertMaterial {
         colour: Colour
+        reflectivity: double
     }
     class Colour {
         r: double
@@ -107,11 +113,18 @@ classDiagram
 
 | Word | Meaning |
 |---|---|
-| Camera | The eye, where rays start, and a screen in front of it, given by its centre and its width. For now the screen faces along +z. |
+| Camera | The eye, where rays start, and a screen in front of it, given by its centre and its width. The screen is level: "up" on it is towards +y. |
 | Pixel | One square of the image, counted by `column` (from the left) and `row` (from the top). Its ray goes from the eye through its centre. |
 | Ray | A half-line: a starting point and a direction. The point at distance `t` is `origin + t × direction`. |
-| Scene | Everything the camera looks at: the shapes and the light. It owns its shapes. |
-| Light | Where the light comes from (one point) and its colour. It plays the part of the sun. |
+| Scene | Everything the camera looks at: the shapes, the sun, the sky (`background`), `ambient` and `reflections`. It owns its shapes. |
+| Light | The sun: so far away that its rays are parallel. Given by its `direction`, the way the sunlight travels, as in the client's scene file. |
+| Sky | The colour of a ray that hits nothing: the scene's `background`. |
+| Ambient | How much of its colour a surface keeps where the sun doesn't reach it. |
+| Shadow | A point is in shadow when any shape is between it and the sun. Found with a shadow ray towards the sun. |
+| Reflectivity | How polished a surface is: 0, not at all, to 1, a perfect mirror. It adds `reflectivity × colour reflected` to its own colour. |
+| Reflections | How many times a ray may bounce off a polished surface. |
+| Tile | A rectangle of the image. A worker renders one tile at a time. |
+| Scene file | A JSON file in the client's format (RFC part 01): image size, camera, sky, sun, ambient, reflections and objects. Meshes come from OBJ files. |
 | Shape | Anything a ray can hit. It answers one question: where does this ray first hit me, in front of its origin? |
 | Sphere | A ball, given by its centre, its radius and its material. |
 | Plane | A flat surface with no edges, such as the floor. Given by one point on it, its normal and its material. |
@@ -120,10 +133,10 @@ classDiagram
 | Nearest hit | Of all the shapes a ray hits, the one with the smallest `t`. The scene finds it. |
 | Material | What a surface is made of. It shades: it gives the colour a ray sees at a hit, under the light. One class per kind of material. |
 | Flat material | One colour everywhere. It ignores the light. |
-| Lambert material | A matte surface: the more it faces the light, the brighter it is (`normal · direction to light`, never below 0). |
+| Lambert material | A matte surface: the more it faces the sun, the brighter it is. Its own colour is `colour × (ambient + max(0, normal · direction to the sun))`, or `colour × ambient` in shadow (RFC part 02). |
 | Colour | Red, green and blue, each from 0 to 1. |
 | Vector | Three numbers `x`, `y`, `z`. Used for points and for directions. The cross product `a × b` gives a vector at right angles to both. |
-| Trace | Gives the colour a ray sees: the nearest hit, shaded by its material under the scene's light. Black if the ray hits nothing. |
+| Trace | Gives the colour a ray sees: the nearest hit, shaded by its material, in the sun or in shadow, plus what it reflects. The sky if the ray hits nothing. The normal is turned towards the ray, so a triangle is seen from both sides. |
 | Render | Make an image of the size asked for: one ray per pixel, traced, and its colour stored. |
 | Image | A grid of pixels, each with a colour. Column 0, row 0 is the top left pixel. Every pixel starts black. |
 | Save | Write an image to a file. An `ImageSaver` does it, one class per file format. Today: PNG and JPEG (the screening room opens JPEG only, see [ADR 0010](../adr/0010-jpeg-output-with-stb-image-write.md)). |
@@ -142,10 +155,9 @@ classDiagram
 
 - Every surface is plastic: one colour, no metal or glass. A simplification for the course, not a client need.
 - Today a surface is matte (Lambert) or flat. The white highlight of plastic comes next, as a new `Material`.
-- One light, given as a point.
+- One light, the sun, always white: the client's scene file gives it no colour.
 
 ## Not done yet
 
-- Shadows: a point facing the light is lit even if another shape is in the way.
-- Reflection.
-- A ray that hits nothing is black, not sky blue.
+- The white highlight of plastic.
+- Speed: every ray tests every shape.

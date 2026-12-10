@@ -10,6 +10,9 @@ class Light;
 class Material {
 public:
     virtual ~Material() = default;
-    // The colour a ray sees at the hit, lit by the light.
-    virtual Colour shade(const HitInfo& hit, const Light& light) const = 0;
+    // The hit's own colour (RFC part 02, 2.2): lit by the sun, or only by ambient when in shadow.
+    virtual Colour shade(const HitInfo& hit, const Light& light, double ambient, bool inShadow) const = 0;
+
+    // How much the surface reflects: 0, not at all, to 1, a perfect mirror.
+    virtual double reflectivity() const { return 0.0; }
 };
